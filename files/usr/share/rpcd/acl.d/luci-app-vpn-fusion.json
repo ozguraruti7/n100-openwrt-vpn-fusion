@@ -9,6 +9,9 @@
       "ubus": {
         "network.interface": [
           "dump"
+        ],
+        "luci-rpc": [
+          "getHostHints"
         ]
       }
     },
@@ -20,6 +23,12 @@
         "network.interface": [
           "up",
           "down"
+        ],
+        "uci": [
+          "add",
+          "set",
+          "delete",
+          "apply"
         ]
       }
     }
