@@ -7,16 +7,14 @@
 var callInterfaceDump = rpc.declare({
 	object: 'network.interface',
 	method: 'dump',
-	 expect: { interface: [] }
+	expect: { interface: [] }
 });
 
 function interfaceState(list, name) {
 	var item = (list || []).find(function (entry) { return entry.interface === name; });
 	if (!item)
 		return _('Not configured');
-	if (item.up)
-		return _('Connected');
-	return _('Disconnected');
+	return item.up ? _('Connected') : _('Disconnected');
 }
 
 return view.extend({
@@ -31,7 +29,7 @@ return view.extend({
 	render: function (data) {
 		var interfaces = data[2] && data[2].interface || [];
 		var map = new form.Map('pbr', _('VPN Fusion'),
-			_('Assign each device to WireGuard, OpenVPN or normal WAN. If a VPN goes down, traffic can fall back to WAN; kill switch is not enabled by default.'));
+			_('Choose a route for each device. With strict enforcement disabled, a disconnected VPN can fall back to the normal WAN route.'));
 
 		var status = E('div', { 'class': 'cbi-section' }, [
 			E('h3', {}, _('Connection status')),
@@ -58,9 +56,13 @@ return view.extend({
 		name.rmempty = false;
 		name.placeholder = _('Living room TV');
 
-		var source = section.option(form.Value, 'src_addr', _('Device MAC or IP'));
-		source.rmempty = false;
-		source.placeholder = 'AA:BB:CC:DD:EE:FF';
+		var mac = section.option(form.Value, 'src_mac', _('Device MAC address'));
+		mac.placeholder = 'AA:BB:CC:DD:EE:FF';
+		mac.datatype = 'macaddr';
+
+		var ip = section.option(form.Value, 'src_addr', _('Device IP address (optional)'));
+		ip.placeholder = '192.168.1.50';
+		ip.datatype = 'ipaddr';
 
 		var target = section.option(form.ListValue, 'interface', _('Route through'));
 		target.rmempty = false;
@@ -75,9 +77,5 @@ return view.extend({
 			node.insertBefore(status, node.firstChild);
 			return node;
 		});
-	},
-
-	handleSaveApply: null,
-	handleSave: form.Map.prototype.handleSave,
-	handleReset: form.Map.prototype.handleReset
+	}
 });
