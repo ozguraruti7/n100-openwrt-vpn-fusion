@@ -41,7 +41,7 @@ jobs:
         run: |
           make -C "$IMAGEBUILDER_DIR" image \
             PROFILE="generic" \
-            PACKAGES="luci luci-ssl luci-app-firewall luci-proto-wireguard wireguard-tools kmod-wireguard openvpn-openssl luci-app-openvpn pbr luci-app-pbr kmod-tun ca-bundle curl ip-full tcpdump-mini"
+            PACKAGES="luci luci-ssl luci-app-firewall luci-proto-wireguard wireguard-tools kmod-wireguard openvpn-openssl luci-app-openvpn pbr luci-app-pbr rpcd-mod-luci kmod-tun ca-bundle curl ip-full tcpdump-mini"
 
       - name: Publish image and build metadata
         uses: actions/upload-artifact@v4
