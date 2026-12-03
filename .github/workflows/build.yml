@@ -25,6 +25,12 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
+      - name: Validate LuCI JavaScript and JSON
+        run: |
+          node --check files/www/luci-static/resources/view/vpn-fusion/main.js
+          python3 -m json.tool files/usr/share/rpcd/acl.d/luci-app-vpn-fusion.json >/dev/null
+          python3 -m json.tool files/usr/share/luci/menu.d/luci-app-vpn-fusion.json >/dev/null
+
       - name: Install build tools
         run: |
           sudo apt-get update
