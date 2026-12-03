@@ -15,7 +15,13 @@
     "write": {
       "uci": [
         "pbr"
-      ]
+      ],
+      "ubus": {
+        "network.interface": [
+          "up",
+          "down"
+        ]
+      }
     }
   }
 }
