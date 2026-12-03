@@ -8,7 +8,10 @@ on:
       - ".github/workflows/build.yml"
       - "imagebuilder/**"
       - "files/**"
-      - "README.md"
+
+concurrency:
+  group: openwrt-imagebuilder-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
