@@ -8,6 +8,7 @@ on:
       - ".github/workflows/build.yml"
       - "imagebuilder/**"
       - "files/**"
+      - "docs/**"
 
 concurrency:
   group: openwrt-imagebuilder-${{ github.ref }}
