@@ -1,35 +1,24 @@
-# Per-device routing baseline
+# VPN Fusion user guide
 
-The image includes `pbr` and `luci-app-pbr`. The initial PBR configuration is deliberately disabled until the WireGuard/OpenVPN interfaces are configured on the router.
+The custom LuCI page is designed to keep routing details out of the user's way.
 
-## Required behavior
-- `strict_enforcement=0`: do not drop a device's traffic just because its selected VPN interface is down; allow the main routing table (WAN) to be used.
-- `ipv6_enabled=1`: include IPv6 policy processing so IPv6 does not silently bypass IPv4-only policy rules.
-- `resolver_set=none`: this first version uses device/MAC and IP policies, not domain policies; it avoids requiring dnsmasq-full solely for domain sets.
+## One-click VPN controls
+- Open **VPN → VPN Fusion**.
+- Press **Connect** or **Disconnect** for WireGuard or OpenVPN.
+- The page shows whether each tunnel interface is connected.
+- A VPN interface must first be configured with its server/profile details.
 
-## How per-device selection works
-PBR policies can match a device by its LAN IP address or MAC address and direct it to a network interface. The interface names used in policies must match the configured OpenWrt network interface sections.
+## Device internet selection
+Add one entry per device:
+- Give it a friendly device name.
+- Enter its MAC address (recommended), or its reserved LAN IP.
+- Select **WireGuard VPN**, **OpenVPN**, or **Normal internet (WAN)**.
+- Save and Apply.
 
-Example policy (replace the sample MAC and interface names with the real values on the router):
+The PBR service is an implementation detail used in the background to apply device-specific routing. The user does not need to open or configure the PBR page.
 
-```uci
-config policy
-        option name 'Living room TV via WireGuard'
-        option src_mac 'AA:BB:CC:DD:EE:FF'
-        option interface 'wg_vds'
-        option enabled '1'
-```
+## Failover behavior
+The bundled PBR defaults set `strict_enforcement=0`. When a selected VPN interface is down, matching traffic is allowed to use the main routing table (normally WAN), rather than being deliberately dropped. This must be verified on the target router after installation.
 
-Alternatively, use `option src_addr '192.168.1.50'` to match a device by its LAN IP. Use `interface 'ovpn'` for OpenVPN or `interface 'wan'` for ordinary internet access.
-
-## VPN Fusion dashboard
-The custom LuCI page is added under **VPN → VPN Fusion**. It provides interface state and a form for adding per-device routing rules by MAC/IP, with WireGuard, OpenVPN, and WAN targets. This is an initial implementation and still requires runtime validation on the target image and hardware.
-
-## After VPN interfaces exist
-1. Create the WireGuard network interface (for example `wg_vds`).
-2. Create the OpenVPN tunnel device and a corresponding network interface (for example `ovpn`).
-3. Confirm both interfaces are listed as supported PBR interfaces.
-4. Enable PBR from LuCI and create a policy per device using its LAN IP or MAC address, selecting `wg_vds`, `ovpn`, or `wan`.
-5. Verify actual routing and the WAN fallback with each tunnel stopped.
-
-Do not assume the policy is working from the UI alone. Check `service pbr status`, `ip rule show`, and the device's observed public IP.
+## Important
+This first UI version needs runtime testing on OpenWrt 25.12.6. WireGuard and OpenVPN server profiles are not preloaded: credentials and server details must be added privately on the router, never committed to this repository.
