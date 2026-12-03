@@ -15,12 +15,15 @@ Example policy (replace the sample MAC and interface names with the real values 
 ```uci
 config policy
         option name 'Living room TV via WireGuard'
-        option src_addr 'AA:BB:CC:DD:EE:FF'
+        option src_mac 'AA:BB:CC:DD:EE:FF'
         option interface 'wg_vds'
         option enabled '1'
 ```
 
-Use `interface 'ovpn'` for OpenVPN or `interface 'wan'` for ordinary internet access. PBR's own LuCI page is included for creating and managing these policies.
+Alternatively, use `option src_addr '192.168.1.50'` to match a device by its LAN IP. Use `interface 'ovpn'` for OpenVPN or `interface 'wan'` for ordinary internet access.
+
+## VPN Fusion dashboard
+The custom LuCI page is added under **VPN → VPN Fusion**. It provides interface state and a form for adding per-device routing rules by MAC/IP, with WireGuard, OpenVPN, and WAN targets. This is an initial implementation and still requires runtime validation on the target image and hardware.
 
 ## After VPN interfaces exist
 1. Create the WireGuard network interface (for example `wg_vds`).
@@ -30,6 +33,3 @@ Use `interface 'ovpn'` for OpenVPN or `interface 'wan'` for ordinary internet ac
 5. Verify actual routing and the WAN fallback with each tunnel stopped.
 
 Do not assume the policy is working from the UI alone. Check `service pbr status`, `ip rule show`, and the device's observed public IP.
-
-## Notes
-PBR's own LuCI page is included as the functional first-stage management UI. A unified VPN Fusion-style dashboard remains a separate development task.
