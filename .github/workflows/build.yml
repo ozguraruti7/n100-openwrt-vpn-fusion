@@ -40,14 +40,24 @@ jobs:
         working-directory: /tmp
         run: |
           wget -q https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/openwrt-imagebuilder-25.12.6-x86-64.Linux-x86_64.tar.zst
-          tar --zstd -xf openwrt-imagebuilder-25.12.6-x86-64.Linux-x86_64.tar.zst
+          tar --zstd -xf openwrt-imagebuilder-25.12.6-x86_64.Linux-x86_64.tar.zst
           echo "IMAGEBUILDER_DIR=$(find /tmp -maxdepth 1 -type d -name 'openwrt-imagebuilder-*' | head -n 1)" >> "$GITHUB_ENV"
 
-      - name: Build EFI ext4 image
+      - name: Build EFI ext4 image with project files
         run: |
+          test -d "$GITHUB_WORKSPACE/files"
           make -C "$IMAGEBUILDER_DIR" image \
             PROFILE="generic" \
+            FILES="$GITHUB_WORKSPACE/files" \
             PACKAGES="luci luci-ssl luci-app-firewall luci-proto-wireguard wireguard-tools kmod-wireguard openvpn-openssl luci-app-openvpn pbr luci-app-pbr rpcd-mod-luci kmod-tun ca-bundle curl ip-full tcpdump-mini"
+          echo "Built image files:"
+          find "$IMAGEBUILDER_DIR/bin/targets/x86/64" -maxdepth 1 -type f -name '*ext4*efi*.img.gz' -print
+
+      - name: Verify custom files are present in rootfs overlay
+        run: |
+          test -f "$GITHUB_WORKSPACE/files/www/luci-static/resources/view/vpn-fusion/main.js"
+          test -f "$GITHUB_WORKSPACE/files/usr/share/luci/menu.d/luci-app-vpn-fusion.json"
+          test -f "$GITHUB_WORKSPACE/files/usr/share/rpcd/acl.d/luci-app-vpn-fusion.json"
 
       - name: Publish image and build metadata
         uses: actions/upload-artifact@v4
