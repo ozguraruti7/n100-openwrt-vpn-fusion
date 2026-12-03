@@ -1,6 +1,7 @@
 'use strict';
 'require view';
 'require rpc';
+'require ui';
 'require uci';
 
 var callInterfaceDump = rpc.declare({
@@ -142,13 +143,13 @@ return view.extend({
 
 		function assignedElsewhere(iface, mac) {
 			var other = iface === 'wg_vds' ? 'ovpn' : 'wg_vds';
-			return deviceStates[other].all || deviceStates[other].macs.indexOf(mac) !== -1;
+			return deviceStates[other].all || (deviceStates[other].macs.indexOf(mac) !== -1 && deviceStates[iface].macs.indexOf(mac) === -1);
 		}
 
 		function refreshControls() {
 			Object.keys(deviceControls).forEach(function (iface) {
 				allControls[iface].checked = deviceStates[iface].all;
-				allControls[iface].disabled = deviceStates[iface === 'wg_vds' ? 'ovpn' : 'wg_vds'].all;
+				allControls[iface].disabled = deviceStates[iface === 'wg_vds' ? 'ovpn' : 'wg_vds'].all && !deviceStates[iface].all;
 				deviceControls[iface].forEach(function (entry) {
 					entry.input.checked = deviceStates[iface].macs.indexOf(entry.mac) !== -1;
 					entry.input.disabled = deviceStates[iface].all || assignedElsewhere(iface, entry.mac);
