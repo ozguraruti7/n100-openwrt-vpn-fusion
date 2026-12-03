@@ -60,13 +60,13 @@ function loadPolicySelection() {
 			var source = policy.src_addr || '';
 			if (Array.isArray(source))
 				source = source.join(' ');
-			var values = source.split(/[\\s,]+/).filter(Boolean);
+			var values = source.split(/[\s,]+/).filter(Boolean);
 			if (values.indexOf('0.0.0.0/0') !== -1 || values.indexOf('::/0') !== -1)
 				result[iface].all = true;
 			else
 				result[iface].macs = values.filter(function (value) {
 					return /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i.test(value);
-				});
+				}).map(function (mac) { return mac.toLowerCase(); });
 		});
 	});
 	return result;
