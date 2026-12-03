@@ -7,6 +7,21 @@ The image includes `pbr` and `luci-app-pbr`. The initial PBR configuration is de
 - `ipv6_enabled=1`: include IPv6 policy processing so IPv6 does not silently bypass IPv4-only policy rules.
 - `resolver_set=none`: this first version uses device/MAC and IP policies, not domain policies; it avoids requiring dnsmasq-full solely for domain sets.
 
+## How per-device selection works
+PBR policies can match a device by its LAN IP address or MAC address and direct it to a network interface. The interface names used in policies must match the configured OpenWrt network interface sections.
+
+Example policy (replace the sample MAC and interface names with the real values on the router):
+
+```uci
+config policy
+        option name 'Living room TV via WireGuard'
+        option src_addr 'AA:BB:CC:DD:EE:FF'
+        option interface 'wg_vds'
+        option enabled '1'
+```
+
+Use `interface 'ovpn'` for OpenVPN or `interface 'wan'` for ordinary internet access. PBR's own LuCI page is included for creating and managing these policies.
+
 ## After VPN interfaces exist
 1. Create the WireGuard network interface (for example `wg_vds`).
 2. Create the OpenVPN tunnel device and a corresponding network interface (for example `ovpn`).
