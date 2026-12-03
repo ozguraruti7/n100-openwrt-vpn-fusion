@@ -1,0 +1,21 @@
+{
+  "luci-app-vpn-fusion": {
+    "description": "VPN Fusion dashboard permissions",
+    "read": {
+      "uci": [
+        "pbr",
+        "network"
+      ],
+      "ubus": {
+        "network.interface": [
+          "dump"
+        ]
+      }
+    },
+    "write": {
+      "uci": [
+        "pbr"
+      ]
+    }
+  }
+}
