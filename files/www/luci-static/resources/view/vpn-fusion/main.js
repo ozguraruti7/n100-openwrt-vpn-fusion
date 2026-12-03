@@ -143,7 +143,8 @@ return view.extend({
 
 		function assignedElsewhere(iface, mac) {
 			var other = iface === 'wg_vds' ? 'ovpn' : 'wg_vds';
-			var ownSelected = deviceStates[iface].macs.indexOf(mac) !== -1;\n\t\t\treturn !ownSelected && (deviceStates[other].all || deviceStates[other].macs.indexOf(mac) !== -1);
+			var ownSelected = deviceStates[iface].macs.indexOf(mac) !== -1;
+			return !ownSelected && (deviceStates[other].all || deviceStates[other].macs.indexOf(mac) !== -1);
 		}
 
 		function refreshControls() {
