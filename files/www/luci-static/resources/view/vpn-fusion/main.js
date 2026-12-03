@@ -97,6 +97,57 @@ return view.extend({
 		});
 
 		var root = E('div', { 'class': 'vpn-fusion-page' });
+
+		var style = E('style', {}, `
+			.vpn-fusion-page {
+				--vf-bg: #0d1424; --vf-panel: #151f33; --vf-panel-2: #1b2941;
+				--vf-line: rgba(164,186,220,.15); --vf-text: #edf4ff; --vf-muted: #9eacc4;
+				--vf-blue: #82aaff; --vf-teal: #65dec5; --vf-red: #ff9caa;
+				color: var(--vf-text); max-width: 1120px; margin: 0 auto; padding: 8px 4px 28px;
+			}
+			.vpn-fusion-page h2 { font-size: 1.85rem; font-weight: 750; letter-spacing: -.035em; margin: 8px 0 6px; color: var(--vf-text); }
+			.vpn-fusion-page h3 { font-size: 1.2rem; font-weight: 700; margin: 0 0 8px; color: var(--vf-text); }
+			.vpn-fusion-page h4 { font-size: 1.05rem; font-weight: 700; margin: 0 0 16px; color: var(--vf-text); }
+			.vpn-fusion-page > p { color: var(--vf-muted); }
+			.vpn-fusion-page .alert-message { background: rgba(130,170,255,.09); border: 1px solid rgba(130,170,255,.22); border-radius: 14px; color: var(--vf-text); padding: 13px 16px; margin: 14px 0 20px; }
+			.vpn-fusion-status { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 22px 0 30px; }
+			.vpn-fusion-tunnel { background: linear-gradient(145deg,var(--vf-panel-2),var(--vf-panel)); border: 1px solid var(--vf-line); border-radius: 20px; padding: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 112px; box-shadow: 0 10px 28px rgba(0,0,0,.12); }
+			.vpn-fusion-tunnel strong { font-size: 1.12rem; color: var(--vf-text); }
+			.vpn-fusion-state { color: var(--vf-teal); font-size: .9rem; margin-top: 8px; font-weight: 650; }
+			.vpn-fusion-tunnel .btn { border: 0 !important; border-radius: 999px !important; padding: 10px 20px !important; min-width: 112px; font-weight: 700; background: var(--vf-blue) !important; color: #10203a !important; box-shadow: none !important; }
+			.vpn-fusion-tunnel .cbi-button-reset { background: rgba(255,156,170,.14) !important; color: var(--vf-red) !important; border: 1px solid rgba(255,156,170,.3) !important; }
+			.vpn-fusion-devices { background: var(--vf-bg); border: 1px solid var(--vf-line); border-radius: 22px; padding: 24px; margin-top: 12px; }
+			.vpn-fusion-devices > p { color: var(--vf-muted); margin: 0 0 20px; }
+			.vpn-fusion-card { background: var(--vf-panel); border: 1px solid var(--vf-line); border-radius: 18px; padding: 20px; margin: 16px 0; }
+			.vpn-fusion-all { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 13px; background: rgba(130,170,255,.09); border: 1px solid rgba(130,170,255,.2); color: var(--vf-text); cursor: pointer; }
+			.vpn-fusion-all input, .vpn-fusion-device input { accent-color: #82aaff; width: 18px; height: 18px; flex: 0 0 auto; }
+			.vpn-fusion-muted { color: var(--vf-muted); font-size: .9rem; margin: 18px 0 10px; }
+			.vpn-fusion-device-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+			.vpn-fusion-device { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 14px; border: 1px solid var(--vf-line); border-radius: 13px; background: rgba(255,255,255,.025); cursor: pointer; transition: background .15s,border-color .15s; }
+			.vpn-fusion-device:hover { background: rgba(130,170,255,.07); border-color: rgba(130,170,255,.35); }
+			.vpn-fusion-device span { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+			.vpn-fusion-device strong { color: var(--vf-text); overflow-wrap: anywhere; }
+			.vpn-fusion-device small { color: var(--vf-muted); font-size: .76rem; overflow-wrap: anywhere; }
+			.vpn-fusion-page .cbi-button-positive { background: #65dec5 !important; color: #092a2b !important; border: 0 !important; border-radius: 999px !important; padding: 12px 22px !important; font-weight: 750; margin-top: 8px; }
+			.vpn-fusion-page button:focus-visible, .vpn-fusion-page input:focus-visible { outline: 2px solid var(--vf-blue); outline-offset: 3px; }
+			@media (max-width: 700px) {
+				.vpn-fusion-page { padding: 4px 0 20px; }
+				.vpn-fusion-page h2 { font-size: 1.55rem; }
+				.vpn-fusion-status { grid-template-columns: 1fr; gap: 10px; margin: 16px 0 22px; }
+				.vpn-fusion-tunnel { padding: 18px; border-radius: 16px; }
+				.vpn-fusion-devices { padding: 16px; border-radius: 17px; }
+				.vpn-fusion-card { padding: 15px; }
+				.vpn-fusion-device-list { grid-template-columns: 1fr; }
+				.vpn-fusion-tunnel .btn { min-width: 96px; padding: 9px 14px !important; }
+			}
+			@media (prefers-color-scheme: light) {
+				.vpn-fusion-page { --vf-bg: #f3f6fc; --vf-panel: #fff; --vf-panel-2: #fff; --vf-line: rgba(40,60,95,.15); --vf-text: #17243a; --vf-muted: #5f6f88; }
+				.vpn-fusion-tunnel { box-shadow: 0 8px 24px rgba(35,55,90,.07); }
+				.vpn-fusion-device { background: rgba(30,55,90,.025); }
+			}
+		`);
+
+		root.appendChild(style);
 		var notice = E('p', { 'class': 'alert-message' },
 			_('Choose All for the whole network, or tick individual devices. Device names are discovered automatically from the router.'));
 		root.appendChild(E('h2', {}, _('VPN Fusion')));
